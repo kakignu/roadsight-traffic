@@ -172,7 +172,7 @@ const results = await Promise.all(SOURCES.map(async ([key, name, url]) => {
                    changedAt: changed ? now : (old.changedAt ?? now) }, changed, null];
   } catch (e) {
     // Keep the last good state; only mark this run as failed
-    return [key, { ...old, name, ok: false, checkedAt: now }, false, String(e.message ?? e)];
+    return [key, { ...old, name, ok: false, checkedAt: now }, false, `${e.message ?? e}${e.cause ? ` (${e.cause.code ?? e.cause.message})` : ""}`];
   }
 }));
 
