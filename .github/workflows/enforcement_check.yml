@@ -1,0 +1,26 @@
+name: Check enforcement data freshness
+
+# Once a day: fingerprint every Taiwan official 科技執法 / 違停 / 區間 / 測速 open-data source the
+# RoadSight app downloads, and record per-source "last changed" dates + a version number in
+# Firestore appConfig/enforcementSources. The app reads that one document at launch.
+on:
+  schedule:
+    - cron: "17 19 * * *"   # 03:17 Taiwan time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Fingerprint sources and update Firestore
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/check_enforcement_sources.mjs --apply

@@ -13,3 +13,13 @@ Secrets (Settings → Secrets and variables → Actions): `TDX_CLIENT_ID`, `TDX_
 Pages (Settings → Pages): Source = GitHub Actions.
 
 資料來源：交通部運輸資料流通服務平臺(TDX)
+
+## Enforcement data freshness (daily)
+
+`.github/workflows/enforcement_check.yml` runs `scripts/check_enforcement_sources.mjs` once a day
+(03:17 Taiwan time). It downloads each Taiwan official 科技執法 / 違停 / 區間 / 測速 open-data source,
+fingerprints it, and writes per-source last-changed dates and a version number to Firestore
+`appConfig/enforcementSources` (project roadsight-99928). Set `forceVersion` in that document above
+the current value to make every app re-download.
+
+Secret: `GOOGLE_SERVICE_ACCOUNT_JSON` (service account `enforcement-checker`, role Cloud Datastore User).
